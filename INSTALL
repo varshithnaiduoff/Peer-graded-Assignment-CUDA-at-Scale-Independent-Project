@@ -1,0 +1,409 @@
+# Installation Guide
+
+## Prerequisites
+
+Before building this project, you need to have the following installed:
+
+1. **NVIDIA GPU Driver** - Latest version
+2. **CUDA Toolkit** - Version 11.0 or later
+3. **C++ Compiler** - GCC, Clang, or MSVC
+4. **Python 3** (optional) - For test image generation
+
+## Step-by-Step Installation
+
+### 1. Install NVIDIA GPU Driver
+
+#### Linux (Ubuntu/Debian)
+```bash
+sudo apt update
+sudo apt install nvidia-driver-525
+sudo reboot
+```
+
+#### Linux (Fedora/RHEL)
+```bash
+sudo dnf install akmod-nvidia
+sudo reboot
+```
+
+#### Windows
+- Download from [NVIDIA Driver Downloads](https://www.nvidia.com/Download/driverDetails.aspx)
+- Run the installer and restart your computer
+
+#### macOS
+- Download from [NVIDIA CUDA Downloads](https://developer.nvidia.com/cuda-downloads)
+- Intel Macs only (Apple Silicon not supported by CUDA 11.x)
+
+### 2. Install CUDA Toolkit
+
+#### Linux (Ubuntu 20.04/22.04)
+
+```bash
+# Add NVIDIA repository
+wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.0-1_all.deb
+sudo dpkg -i cuda-keyring_1.0-1_all.deb
+sudo apt-get update
+
+# Install CUDA Toolkit
+sudo apt-get install cuda-toolkit-11-8
+sudo apt-get install cuda-drivers
+
+# Add to PATH
+echo 'export PATH=/usr/local/cuda/bin:$PATH' >> ~/.bashrc
+echo 'export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH' >> ~/.bashrc
+source ~/.bashrc
+```
+
+#### Linux (Fedora 37+)
+
+```bash
+# Add NVIDIA repository
+sudo dnf config-manager --add-repo https://developer.download.nvidia.com/compute/cuda/repos/fedora37/x86_64/cuda-fedora37.repo
+
+# Install CUDA Toolkit
+sudo dnf install cuda-toolkit-11-8
+
+# Add to PATH
+echo 'export PATH=/usr/local/cuda/bin:$PATH' >> ~/.bashrc
+echo 'export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH' >> ~/.bashrc
+source ~/.bashrc
+```
+
+#### Windows
+
+1. Download CUDA Toolkit from [NVIDIA CUDA Downloads](https://developer.nvidia.com/cuda-downloads)
+2. Select:
+   - OS: Windows
+   - Architecture: x86_64
+   - Version: 11 or later
+3. Run the installer and choose:
+   - Custom installation
+   - Select: CUDA Toolkit, cuDNN (optional), Samples
+4. Default install path: `C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.8`
+
+After installation, add to PATH:
+```
+Control Panel → System → Advanced System Settings → Environment Variables
+Add: C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.8\bin
+Add: C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.8\lib\x64
+```
+
+#### macOS
+
+```bash
+# Download CUDA Toolkit from NVIDIA website
+# https://developer.nvidia.com/cuda-downloads
+
+# Run the installer package
+
+# Add to PATH
+echo 'export PATH=/usr/local/cuda/bin:$PATH' >> ~/.zshrc
+echo 'export LD_LIBRARY_PATH=/usr/local/cuda/lib:$LD_LIBRARY_PATH' >> ~/.zshrc
+source ~/.zshrc
+```
+
+### 3. Verify CUDA Installation
+
+```bash
+# Check NVCC version
+nvcc --version
+
+# Check CUDA runtime
+cuda-samples/bin/x86_64/linux/release/deviceQuery
+```
+
+Expected output:
+```
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2024 NVIDIA Corporation
+Built on Fri_Sep_13_19:27:07_PDT_2024
+Cuda compilation tools, release 11.8, V11.8.89
+```
+
+### 4. Install C++ Compiler
+
+#### Linux (Ubuntu/Debian)
+```bash
+sudo apt-get install build-essential
+sudo apt-get install gcc g++ make
+```
+
+#### Linux (Fedora/RHEL)
+```bash
+sudo dnf groupinstall "Development Tools"
+```
+
+#### Windows
+- Install [Microsoft Visual Studio Community](https://visualstudio.microsoft.com/downloads/) with C++ workload
+- OR Install [MinGW-w64](https://www.mingw-w64.org/)
+
+#### macOS
+```bash
+xcode-select --install
+```
+
+### 5. Install Python 3 (Optional, for test image generation)
+
+#### Linux
+```bash
+sudo apt-get install python3 python3-pip
+pip3 install numpy
+```
+
+#### Windows
+- Download from [python.org](https://www.python.org/downloads/)
+- Check "Add Python to PATH"
+- Then: `pip install numpy`
+
+#### macOS
+```bash
+brew install python3
+pip3 install numpy
+```
+
+## Building the Project
+
+### 1. Extract/Clone the Project
+
+```bash
+cd CUDAatScaleForTheEnterpriseCourseProjectTemplate-main
+```
+
+### 2. Verify Build System
+
+```bash
+# Check make is installed
+make --version
+
+# Check CUDA path
+echo $CUDA_PATH
+# If empty, export CUDA_PATH=/usr/local/cuda
+```
+
+### 3. Build the Application
+
+```bash
+# Standard build
+make
+
+# Or with specific CUDA path
+CUDA_PATH=/usr/local/cuda-11.8 make
+
+# Check build succeeded
+ls -lh bin/imageRotationNPP
+```
+
+Expected output:
+```
+-rwxr-xr-x 1 user staff 2.8M Jan 1 12:00 bin/imageRotationNPP
+```
+
+### 4. Generate Test Images
+
+```bash
+# Install numpy if needed
+pip3 install numpy
+
+# Generate 25 test images (512x512 each)
+python3 scripts/generate_test_images.py --count 25 --height 512 --width 512
+
+# Check images were created
+ls -lh data/input/
+```
+
+### 5. Run the Application
+
+```bash
+# Run with default settings
+./bin/imageRotationNPP
+
+# Or using make
+make run
+
+# Check output
+ls -lh data/output/
+```
+
+## Troubleshooting
+
+### Issue: "nvcc: command not found"
+
+**Solution:**
+```bash
+# Check CUDA installation
+ls /usr/local/cuda/bin/nvcc
+
+# Add to PATH
+export PATH=/usr/local/cuda/bin:$PATH
+export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH
+
+# Verify
+nvcc --version
+```
+
+### Issue: "CUDA device not found"
+
+**Solution:**
+```bash
+# Check if GPU is recognized
+nvidia-smi
+
+# If not showing GPU:
+# 1. Check NVIDIA drivers: nvidia-smi --query-gpu=driver_version --format=csv,noheader
+# 2. Reboot system
+# 3. Check BIOS settings for discrete GPU
+```
+
+### Issue: "undefined reference to 'nppXXX'"
+
+**Solution:**
+```bash
+# Check NPP library is installed with CUDA
+ls /usr/local/cuda/lib64/libnpp*
+
+# Verify library path in Makefile
+# May need to set: export CUDA_PATH=/path/to/cuda
+```
+
+### Issue: "error: no member named 'filesystem' in namespace 'std'"
+
+**Solution:**
+- This project requires C++17 or later
+- Update compiler: `sudo apt install g++-9`
+- Or specify in Makefile: `-std=c++17`
+
+### Issue: Build fails on Windows with MinGW
+
+**Solution:**
+1. Use MSVC (recommended) through Visual Studio
+2. Or use pre-built CUDA samples with Visual Studio
+3. Manual compilation: 
+   ```cmd
+   set CUDA_PATH=C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.8
+   %CUDA_PATH%\bin\nvcc.exe -I%CUDA_PATH%\include src\imageRotationNPP.cpp -o bin\imageRotationNPP.exe
+   ```
+
+### Issue: Out of GPU Memory
+
+**Solution:**
+```bash
+# Check available GPU memory
+nvidia-smi
+
+# Reduce image size
+python3 scripts/generate_test_images.py --count 10 --height 256 --width 256
+
+# Process fewer images at once
+./bin/imageRotationNPP --input_dir="data/input" --output_dir="data/output"
+```
+
+### Issue: Tests show "Processing Summary: Failed: X"
+
+**Solution:**
+1. Check image format is supported
+2. Verify input images are valid
+3. Check disk space in output directory
+4. Run individual images: `./bin/imageRotationNPP --angle=45`
+
+## Advanced Configuration
+
+### Custom CUDA Installation Path
+
+```bash
+CUDA_PATH=/opt/cuda-11.8 make
+```
+
+### Specific GPU Architecture
+
+Edit Makefile and add to NVCC flags:
+```
+-arch=compute_70 -code=sm_70  # For Volta GPU
+-arch=compute_80 -code=sm_80  # For Ampere GPU
+```
+
+### Cross-Compilation (Linux to Windows)
+
+Requires MinGW cross-compiler:
+```bash
+# Install cross-compiler
+sudo apt install mingw-w64
+
+# Build for Windows
+make CXX=x86_64-w64-mingw32-g++
+```
+
+## Validation
+
+After installation, verify everything works:
+
+```bash
+# 1. CUDA Toolkit
+nvcc --version
+
+# 2. NPP Library
+ldconfig -p | grep npp  # Linux
+# or
+ls /usr/local/cuda/lib64/libnpp*  # Linux
+# or
+ls /usr/local/cuda/lib/libnpp*    # macOS
+# or
+dir "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.8\lib\x64\npp*"  # Windows
+
+# 3. C++ Compiler
+g++ --version
+# or
+cl.exe  # Windows with MSVC
+
+# 4. Build the Project
+make clean
+make
+
+# 5. Generate Test Data
+python3 scripts/generate_test_images.py
+
+# 6. Run Application
+./bin/imageRotationNPP
+
+# 7. Check Output
+ls data/output/
+```
+
+## Platform-Specific Notes
+
+### Linux
+- Most tested on Ubuntu 20.04/22.04 and Fedora 37+
+- Requires glibc 2.29+
+- GLIBC compatibility may limit to recent distributions
+
+### Windows
+- Visual Studio 2015+ recommended
+- MinGW builds possible but not recommended
+- Pre-built libraries preferred over manual compilation
+
+### macOS
+- Intel Macs only (Apple Silicon not supported by CUDA 11.x)
+- Requires Xcode Command Line Tools
+- May need to install via Homebrew for dependencies
+
+## Additional Resources
+
+- [NVIDIA CUDA Installation Guide](https://docs.nvidia.com/cuda/cuda-installation-guide-linux/)
+- [NVIDIA NPP Documentation](https://docs.nvidia.com/cuda/npp/index.html)
+- [CUDA Samples](https://github.com/NVIDIA/cuda-samples)
+- [CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/)
+
+## Support
+
+If installation issues persist:
+
+1. Verify all prerequisites are installed
+2. Check NVIDIA driver version: `nvidia-smi`
+3. Verify CUDA SDK: `ls /usr/local/cuda/`
+4. Test CUDA runtime: `cuda-samples/bin/x86_64/linux/release/nbody`
+5. Check system compatibility with CUDA requirements
+6. Consult NVIDIA documentation for your specific hardware
+
+---
+
+**Last Updated**: 2026
+**Tested On**: Ubuntu 20.04/22.04, Fedora 37+, Windows 10/11, macOS 10.15+

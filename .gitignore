@@ -1,0 +1,70 @@
+*.i
+*.ii
+*.gpu
+*.ptx
+*.cubin
+*.fatbin
+# Build artifacts
+bin/
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.project
+.cproject
+.settings/
+*.sublime-workspace
+*.sublime-project
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# CUDA compilation artifacts
+*.fatbin
+*.cubin
+*.ptx
+*.gpu
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# OS-specific
+Thumbs.db
+
+# Documentation
+*.bak
+*.backup
+
+# IDE specific
+.clangd
+.vscode-iojs
+*.code-workspace
+
+# Generated output (can be regenerated)
+# Uncomment to exclude output data from repository
+# data/output/
+# data/input/
